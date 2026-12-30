@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="theme-color" content="#102c29" />
+    <title>Wafa Abbas Portfolio | Software Engineer &amp; AI Developer</title>
+    <meta
+      name="description"
+      content="Wafa Abbas Portfolio — explore ten software engineering and AI projects, including NeuroShield, LeafLens AI and BidVault. View live demos or download my CV."
+    />
+    <link rel="icon" href="/wa.svg" />
+    <link rel="preload" as="image" href="/portrait.webp" />
+  </head>
+  <body style="margin: 0; background: #102c29">
+    <div class="loader" aria-hidden="true">
+      <div class="loader-brand"><strong>WA</strong> Wafa Abbas</div>
+      <div class="loader-stack">
+        <span style="--n:0;--c:#d4d9de">Software engineering <b>01</b></span>
+        <span style="--n:1;--c:#a4c8b8">Full-stack development <b>02</b></span>
+        <span style="--n:2;--c:#d0bea4">Applied AI <b>03</b></span>
+        <span style="--n:3;--c:#c6b5bb">Machine learning <b>04</b></span>
+        <span style="--n:4;--c:#dbe3cf">Wafa Abbas <b>05</b></span>
+      </div>
+      <div class="loader-progress"><small>Opening portfolio</small><strong id="load-count">000</strong></div>
+      <div class="loader-line"></div>
+    </div>
+    <noscript>
+      <style>
+        .loader,
+        .mode,
+        .hamb,
+        .copy,
+        .message,
+        .read,
+        .indexlist {
+          display: none !important;
+        }
+        .brand,
+        .work {
+          pointer-events: none;
+        }
+        .contact-grid {
+          grid-template-columns: 1fr;
+          max-width: 1100px;
+        }
+        .studio {
+          display: none;
+        }
+        .ink,
+        header,
+        nav {
+          background: #0b362f !important;
+          color: white !important;
+        }
+        nav {
+          padding: 12px;
+        }
+      </style>
+    </noscript>
+    <script>
+      (() => {
+        const skip = location.hash || matchMedia("(prefers-reduced-motion: reduce)").matches;
+        let lite=false;
+        try {lite=localStorage.getItem("wa-lite")==="1"} catch {}
+        if(skip||lite){document.documentElement.classList.add("skip-loader");return}
+        const start=performance.now(), counter=document.getElementById("load-count");
+        function tick(t){const p=Math.min(100,Math.floor(Math.max(0,t-start)/18));counter.textContent=String(p).padStart(3,"0");if(p<100)requestAnimationFrame(tick)}
+        requestAnimationFrame(tick);
+      })();
+    </script>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

@@ -1,0 +1,122 @@
+[
+  {
+    "name": "Luxora",
+    "category": "E-commerce",
+    "summary": "A luxury storefront for discovering fragrances and curated collections.",
+    "tags": "React · TypeScript · Tailwind CSS · Framer Motion · Product browsing",
+    "problem": "Large product photos can make a catalogue difficult to navigate on a phone.",
+    "solution": "I paired a featured fragrance with category navigation and a responsive product grid. Visitors can move from the collection to a product without losing their place.",
+    "architecture": "A component-based storefront. The project focuses on the shopping interface, without a payment backend.",
+    "demo": "https://luxora-ecommerce-zeta.vercel.app/",
+    "left": "/luxora-left.webp",
+    "right": "/luxora-right.webp"
+  },
+  {
+    "name": "NeuroShield",
+    "category": "AI & security",
+    "summary": "A full-stack malware detection platform with a Chrome extension.",
+    "tags": "XGBoost · Next.js · Flask · Firebase · Chrome extension · VirusTotal · Gemini AI",
+    "problem": "A file verdict alone gives people little context for deciding what to do with a suspicious download.",
+    "solution": "NeuroShield combines file and URL checks with threat intelligence. The web dashboard supports scan history, admin review and downloadable PDF and DOCX reports. The Chrome extension brings checks into the browser.",
+    "architecture": "A Next.js and TypeScript client connects to a Python Flask API. An EMBER-based XGBoost model analyses 692 file features. Firebase handles accounts and records, while VirusTotal and Gemini add context to reports.",
+    "demo": "https://neuroshield-frontend.vercel.app/",
+    "left": "/neuroshield-left.webp",
+    "right": "/neuroshield-right.webp"
+  },
+  {
+    "name": "LeafLens AI",
+    "category": "Applied AI",
+    "summary": "From a leaf photograph to a plant health assessment.",
+    "tags": "EfficientNetV2S · CBAM · TensorFlow · Keras · Flask · Firebase · Gemini AI",
+    "problem": "Similar markings on leaves can make plant diseases difficult to tell apart from a photo.",
+    "solution": "The upload flow checks the image before classification, then presents a predicted condition and care suggestions. The model covers 38 classes across 14 plant species, using a PlantVillage-based dataset of over 87,000 images.",
+    "architecture": "A Next.js interface sends images to Flask for preprocessing and test-time augmentation. TensorFlow and Keras run EfficientNetV2S with CBAM attention. Firebase stores results and Gemini helps explain them.",
+    "demo": "https://leaflens-six.vercel.app/",
+    "left": "/leaflens-left.webp",
+    "right": "/leaflens-right.webp"
+  },
+  {
+    "name": "EchoFlow",
+    "category": "Music",
+    "summary": "A music discovery interface with personal accounts and playlists.",
+    "tags": "React · TypeScript · Authentication · Playlists · Music discovery",
+    "problem": "A crowded music library makes it hard to switch between saved favourites and new discoveries.",
+    "solution": "I organised the interface around quick picks, playlists and artist discovery. Sign-in and registration give returning listeners a clear starting point.",
+    "architecture": "A responsive frontend connects account access to reusable navigation, library and track views.",
+    "demo": "https://echoflow-music-app.vercel.app/",
+    "left": "/echoflow-left.webp",
+    "right": "/echoflow-right.webp"
+  },
+  {
+    "name": "Forecast Pro",
+    "category": "Weather",
+    "summary": "Live weather, local forecasts and saved locations in one dashboard.",
+    "tags": "Weather API · City search · Favourites · Forecasts · °C / °F",
+    "problem": "A single temperature often leaves out the conditions that matter when planning a trip.",
+    "solution": "The dashboard puts current conditions, wind, humidity and the forecast together. Users can switch temperature units and revisit favourite cities.",
+    "architecture": "A weather API feeds location-based readings into the frontend. Display settings control how the same data appears across views.",
+    "demo": "https://forecast-pro-sigma.vercel.app/",
+    "left": "/forecast-left.webp",
+    "right": "/forecast-right.webp"
+  },
+  {
+    "name": "BidVault",
+    "category": "Online auctions",
+    "summary": "A full-stack marketplace for listing items and placing live bids.",
+    "tags": "Full stack · Authentication · Database · Live bidding · Moderation · Bid history",
+    "problem": "Bidders need to know which listings have been reviewed, what the current price is and when bidding ends.",
+    "solution": "BidVault combines admin-reviewed listings with timed auctions, bid updates and a visible bidding history. Sellers can list items and buyers can follow the auctions that interest them.",
+    "architecture": "The frontend connects authenticated buyers, sellers and administrators to backend auction services. A database stores listings, user records and bids.",
+    "demo": "https://www.bidvault.tech/",
+    "left": "/bidvault-left.webp",
+    "right": "/bidvault-right.webp"
+  },
+  {
+    "name": "PulseX",
+    "category": "Fitness & AI",
+    "summary": "Personalised workout planning and progress tracking in one account.",
+    "tags": "AI planning · Authentication · Workouts · Progress tracking · Recovery",
+    "problem": "A generic exercise schedule does not reflect how a person trains or recovers.",
+    "solution": "PulseX brings training records, progress and recovery into one dashboard. Signed-in users can generate an AI-assisted workout plan based on their goals.",
+    "architecture": "Account access connects personal training data with the tracking interface and the AI planning service.",
+    "demo": "https://pulsex-fitness-tracker.vercel.app/",
+    "left": "/pulsex-left.webp",
+    "right": "/pulsex-right.webp"
+  },
+  {
+    "name": "NovaChat",
+    "category": "Messaging",
+    "summary": "A full-stack messaging app with account access and an AI assistant.",
+    "tags": "Full stack · Sign-up · Authentication · Messaging · AI assistant",
+    "problem": "Long conversations can be hard to follow after time away from a chat.",
+    "solution": "NovaChat puts recent conversations beside the active thread. Users can create an account, sign in and exchange messages. An assistant helps summarise discussions and translate messages.",
+    "architecture": "The chat frontend connects to backend account and messaging services. An AI assistant works alongside the conversation view.",
+    "demo": "https://nova-chat-virid.vercel.app/",
+    "left": "/novachat-left.webp",
+    "right": "/novachat-right.webp"
+  },
+  {
+    "name": "AutoHaus",
+    "category": "Lifestyle store",
+    "summary": "A shared storefront for cars and furniture, live as ALVI store.",
+    "tags": "Car discovery · Furniture · Collections · Sign-in · Product browsing",
+    "problem": "Cars and furniture need different browsing paths, even when sold through the same store.",
+    "solution": "I separated vehicle discovery from furniture shopping with category-led navigation. Visitors can browse electric vehicles, living room collections and dining sets, then sign in or out.",
+    "architecture": "Shared navigation and account controls connect two category-specific shopping views. The live storefront uses the name ALVI store.",
+    "demo": "https://auto-haus-house.vercel.app/",
+    "left": "/autohaus-left.webp",
+    "right": "/autohaus-right.webp"
+  },
+  {
+    "name": "AlHidaya",
+    "category": "E-commerce",
+    "summary": "A shopping frontend for mobile accessories, gadgets and electronics.",
+    "tags": "Storefront · Mobiles · Accessories · Product filters · Offers",
+    "problem": "Shoppers need to compare devices and accessories without working through a long catalogue.",
+    "solution": "I grouped the storefront around product categories, featured offers and filters. Product cards put images, names and prices together for quick comparison.",
+    "architecture": "A responsive frontend combines reusable product cards, collection views and filtering controls. The scope is the shopping interface.",
+    "demo": "https://alhidaya2.vercel.app/",
+    "left": "/alhidaya-left.webp",
+    "right": "/alhidaya-right.webp"
+  }
+]

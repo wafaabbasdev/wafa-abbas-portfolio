@@ -1,0 +1,533 @@
+/* About: a moving crop, then a staggered type reveal. */
+#about {
+  --arrival: 1;
+}
+#about .desk {
+  clip-path: inset(calc(94% - var(--arrival) * 94%) 0 0 0 round 10px);
+  transform: perspective(950px) rotateY(calc(-21deg + var(--arrival) * 21deg))
+    scale(calc(0.91 + var(--arrival) * 0.09));
+}
+.bio h2,
+.edintro h2 {
+  overflow: hidden;
+  padding: 0.08em 0;
+}
+.bio h2 span,
+.edintro h2 span {
+  display: block;
+  transform: translateY(calc(110% - var(--arrival, 1) * 110%));
+}
+.bio > p,
+.bio > .actions,
+.bio > small {
+  display: block;
+  --step: clamp(0, (var(--arrival) - 0.26) * 1.7, 1);
+  opacity: var(--step);
+  transform: translateX(calc(80px - 80px * var(--step)));
+}
+.bio > p + p,
+.bio > .actions {
+  --step: clamp(0, (var(--arrival) - 0.52) * 2.1, 1);
+}
+.bio > .actions {
+  display: flex;
+}
+#projects {
+  position: relative;
+  overflow: clip;
+}
+.surge {
+  position: absolute;
+  top: 100svh;
+  left: 0;
+  width: 100%;
+  margin-top: -11vw;
+  z-index: 2;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(
+    ellipse closest-side,
+    #f3fff9 0%,
+    #70f6d577 29%,
+    transparent 97%
+  );
+}
+.surge svg {
+  width: 100%;
+  fill: none;
+  stroke: #97ffea;
+  stroke-width: 1;
+}
+.surge path:nth-child(3) {
+  stroke: #fff;
+  stroke-width: 4;
+}
+.cover .sculpt {
+  transform: rotate(calc(var(--bend) * 92deg + var(--pulse, 0) * 48deg))
+    scale(calc(0.45 + var(--bend) * 0.55 + var(--pulse, 0) * 0.85));
+}
+.offscreen,
+.offscreen * {
+  animation-play-state: paused !important;
+}
+.slice {
+  position: absolute;
+  display: block;
+  width: 32%;
+  height: 92%;
+  overflow: hidden;
+  pointer-events: none;
+  opacity: var(--visible, 1);
+}
+.slice.left {
+  bottom: 0;
+  left: 0;
+  clip-path: polygon(0 66%, 52% 0, 99% 0, 37% 100%, 0 100%);
+  transform: translate3d(
+    calc(-25% * var(--offset)),
+    calc(48% * var(--offset)),
+    0
+  );
+}
+.slice.right {
+  top: 0;
+  right: 0;
+  clip-path: polygon(61% 0, 100% 0, 100% 38%, 53% 100%, 0 100%);
+  transform: translate3d(
+    calc(25% * var(--offset)),
+    calc(-48% * var(--offset)),
+    0
+  );
+}
+.slice img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.65s;
+}
+.slice.left img {
+  object-position: 29% 50%;
+}
+.slice.right img {
+  object-position: 77% 50%;
+}
+.work:hover .slice img {
+  transform: scale(1.05);
+}
+.tone3 .slice img {
+  object-fit: fill;
+}
+.tone3 .slice.left {
+  clip-path: polygon(0 64%, 50% 0, 100% 0, 38% 100%, 0 100%);
+}
+.slide .work .number {
+  color: #e7f2ed;
+  font-size: min(54vw, 76svh);
+  z-index: -1;
+}
+.slide .work .caption {
+  width: 48vw;
+  max-width: 48vw;
+  gap: clamp(9px, 1.9vh, 22px);
+}
+.caption strong {
+  font-size: min(6.25vw, 11svh);
+  white-space: nowrap;
+  color: #052e25;
+}
+.caption strong:after {
+  width: 92%;
+  background: #cb6353;
+}
+.caption > span:not(.tools) {
+  max-width: 37vw;
+}
+.read {
+  background: #094737;
+  color: white;
+}
+.tools {
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.tools span {
+  font-size: 0.72rem;
+  border: 1px solid #d1e0d8;
+  color: #19574c;
+  border-radius: 8px;
+  padding: 4px 9px;
+  background: white;
+}
+.note {
+  font-size: 0.85rem;
+}
+#education {
+  background: #062e30;
+  overflow: visible;
+}
+.live #education {
+  height: 365svh;
+}
+.academic {
+  isolation: isolate;
+  position: relative;
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse at 40% 55%, #175055, transparent 68%),
+    linear-gradient(140deg, #052827, #083837 70%, #195550);
+  color: #fff9e9;
+  --intro: 1;
+}
+.live .academic {
+  height: 100svh;
+  position: sticky;
+  top: 0;
+}
+.cap {
+  position: absolute;
+  right: -1%;
+  top: 0;
+  width: 43%;
+  height: 58%;
+  z-index: -1;
+  background: url(/academic-0.webp) center 86% / cover;
+  mask-image: linear-gradient(to right, transparent, black 36%);
+  opacity: var(--intro);
+  transform: translateY(calc(-30% + 30% * var(--intro)));
+}
+.cap:after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(transparent 50%, #093635);
+}
+.edintro {
+  padding: 13svh 0 0 14%;
+  --arrival: var(--intro);
+}
+#education .edintro h2 {
+  font-size: min(5.6vw, 9svh);
+  line-height: 1.04;
+  color: #d1eedb;
+  margin: 0.16em 0 0;
+}
+.edintro p {
+  margin: 0;
+  opacity: var(--intro);
+  font-size: clamp(13px, 1.18vw, 20px);
+}
+.edintro p:before {
+  content: "";
+  display: block;
+  width: calc(6em * var(--intro));
+  height: 2px;
+  background: #f1d68f;
+  margin: 0 0 8px;
+}
+.track {
+  position: relative;
+  margin: 5svh 0 0 7%;
+  height: 57svh;
+}
+.school {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: min(25.6vw, 46svh);
+  aspect-ratio: 1.04;
+  color: #fff9e9;
+  background: #062829;
+  border: 1px solid #afd5acbb;
+  border-radius: clamp(14px, 1.4vw, 28px);
+  padding: 1.35em;
+  box-shadow:
+    0 12px 27px #00181280,
+    inset 0 0 28px #62fba322;
+  font-size: min(1.06vw, 1.84svh);
+  isolation: isolate;
+}
+.art {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: inherit;
+  z-index: -1;
+  background: linear-gradient(
+    155deg,
+    #275438,
+    #082c28 25%,
+    #012828 60%,
+    #1d5c54
+  );
+}
+.art:after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(to bottom, #092e2700 0%, #092e27aa 46%, transparent 73%),
+    var(--art) bottom/100% auto;
+  transform: translateY(24%);
+  mask-image: linear-gradient(transparent, black 45%);
+}
+.school0 {
+  --art: url(/academic-1.webp);
+}
+.school1 {
+  --art: url(/academic-2.webp);
+}
+.school2 {
+  --art: url(/academic-3.webp);
+}
+.school i {
+  position: absolute;
+  right: 8%;
+  top: -1%;
+  font-size: 1.6em;
+  padding: 0.25em 0.35em 0.48em;
+  line-height: 1;
+  color: #082f28;
+  background: linear-gradient(145deg, #e0ead2, #78c998);
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 84%, 0 100%);
+}
+.school small {
+  font-size: 0.8em;
+  text-transform: none;
+  letter-spacing: 0.02em;
+  background: #001e1bb0;
+  padding: 0.33em 0.7em;
+  border-radius: 9px;
+  color: #e0f1db;
+}
+.school h3 {
+  font-size: 2.14em;
+  margin: 0.62em 0 0.45em;
+  max-width: 93%;
+}
+.school h3:after {
+  content: "";
+  display: block;
+  width: 1.35em;
+  height: 2px;
+  background: #d5d99a;
+  margin-top: 0.43em;
+}
+.school p {
+  display: flex;
+  align-items: start;
+  gap: 0.62em;
+  font-size: 0.89em;
+  font-weight: 600;
+  max-width: 84%;
+  margin: 0.48em 0;
+  text-shadow: 0 1px 4px #001719;
+}
+.school p svg {
+  width: 1.18em;
+  height: 1.18em;
+  flex-shrink: 0;
+  color: #d7e9c0;
+}
+.lite .track,
+.short .track {
+  display: flex;
+  justify-content: center;
+  gap: 2vw;
+  margin: 3em 5% 5em 12%;
+  height: auto;
+  flex-wrap: wrap;
+}
+.lite .school {
+  position: relative;
+  left: auto;
+}
+footer {
+  padding-bottom: 5vh;
+}
+footer h2 {
+  font:
+    300 clamp(38px, 4.65vw, 95px)/1.15 News,
+    Georgia,
+    serif;
+  color: #fff7ef;
+  letter-spacing: -0.045em;
+  text-transform: none;
+  margin: 1rem -6vw 0 -14vw;
+  border-block: 1px solid #ffffff25;
+  padding: 1.1em 0 0.95em;
+  overflow: hidden;
+}
+.rail,
+.rail > span,
+.rail > span > span {
+  display: flex;
+  align-items: center;
+  width: max-content;
+}
+.rail i {
+  font: 400 0.38em/1 Georgia;
+  color: #dfd1b3;
+  margin: 0 1.5em;
+}
+.live .rail {
+  animation: train 34s linear infinite;
+}
+@keyframes train {
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+@media (max-width: 900px) {
+  footer h2 {
+    margin-inline: -6vw;
+  }
+}
+@media (max-width: 819px) {
+  .edintro {
+    padding: 13svh 6% 0;
+  }
+  #education .edintro h2 {
+    font-size: 9vw;
+  }
+  .edintro p {
+    max-width: 75%;
+  }
+  .school {
+    width: min(78vw, 350px, 49svh);
+    font-size: min(3.25vw, 14px, 2svh);
+  }
+  .track {
+    margin: 7svh 0 0;
+  }
+  .lite .track {
+    margin-inline: 4%;
+  }
+  .slide,
+  .lite .slide {
+    height: 87svh;
+    min-height: 525px;
+  }
+  .slide .work .caption {
+    width: 95%;
+    max-width: 95%;
+    gap: 12px;
+  }
+  .caption strong,
+  .lite .caption strong {
+    font-size: 10vw;
+  }
+  .caption > span:not(.tools) {
+    max-width: 75vw;
+  }
+  .slice {
+    width: 59%;
+    height: 29%;
+  }
+  .slice.left,
+  .tone3 .slice.left {
+    clip-path: polygon(0 0, 100% 10%, 71% 100%, 0 100%);
+  }
+  .slice.right {
+    clip-path: polygon(28% 0, 100% 0, 100% 100%, 0 87%);
+  }
+  .tone3 .slice img {
+    object-fit: cover;
+  }
+  .slide .work .number {
+    font-size: 82vw;
+  }
+}
+@media (max-height: 530px) and (orientation: landscape) {
+  .edintro {
+    padding-top: 16svh;
+  }
+  .edintro p {
+    display: none;
+  }
+  #education .edintro h2 {
+    font-size: 7svh;
+  }
+  .track {
+    margin-top: 2svh;
+  }
+  .school {
+    width: min(49svh, 29vw);
+    font-size: min(2svh, 1.2vw);
+  }
+  .slide,
+  .lite .slide {
+    height: 100svh;
+    min-height: 335px;
+  }
+  .slide .work .caption {
+    max-width: 53%;
+    gap: 6px;
+    font-size: 12px;
+  }
+  .caption strong,
+  .lite .caption strong {
+    font-size: 6vw;
+  }
+  .slice {
+    width: 28%;
+    height: 65%;
+  }
+}
+@media (min-width: 901px) {
+  nav.over-art:before {
+    content: "";
+    position: absolute;
+    inset: -18px -15px;
+    z-index: -1;
+    border-radius: 16px;
+    background: #061b19ed;
+    box-shadow: 0 5px 25px #09221f17;
+  }
+  nav.over-art.darkText:before {
+    background: #fffef8f5;
+  }
+  nav.over-art .mode {
+    background: #152d2a;
+  }
+  .school h3 {
+    font-size: 2.28em;
+  }
+  .school p {
+    font-size: 0.96em;
+  }
+}
+@media (max-width: 700px) {
+  #about .desk {
+    clip-path: inset(calc(98% - 98% * var(--portrait, 1)) 0 0 0 round 10px);
+    transform: scale(calc(0.85 + 0.15 * var(--portrait, 1)));
+  }
+}
+@media (max-width: 819px) and (orientation: portrait) {
+  .track {
+    margin-top: 11svh;
+  }
+  .edintro {
+    padding-top: 14svh;
+  }
+  .cap {
+    height: 45%;
+    width: 53%;
+  }
+}
+#education .edintro h2 {
+  word-spacing: 0.12em;
+}
+.rail i {
+  display: grid;
+  place-items: center;
+  color: #f0d59a;
+}
+.lite .rail > span + span,
+.lite .rail > span > span:not(:first-child) {
+  display: none;
+}
+.lite .rail {
+  margin: auto;
+}
