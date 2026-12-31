@@ -6,12 +6,9 @@ const env = loadEnv("production", process.cwd(), "SITE_URL");
 const url =
   process.env.SITE_URL ||
   env.SITE_URL ||
-  (process.env.VERCEL_PROJECT_PRODUCTION_URL
-    ? "https://" + process.env.VERCEL_PROJECT_PRODUCTION_URL
-    : "");
-const root = url ? new URL("/", url).href : "";
-if (root && !root.startsWith("https://"))
-  throw Error("SITE_URL must use HTTPS");
+  "https://wafa-abbas-portfolio.vercel.app/";
+const root = new URL("/", url).href;
+if (!root.startsWith("https://")) throw Error("SITE_URL must use HTTPS");
 const vite = await createServer({
   server: { middlewareMode: true, hmr: false },
   appType: "custom",
@@ -20,40 +17,86 @@ const vite = await createServer({
 try {
   const { App } = await vite.ssrLoadModule("/src/main.tsx");
   const body = renderToString(React.createElement(App));
-  const person = {
+  const schema = {
     "@context": "https://schema.org",
-    "@type": "Person",
-    name: "Wafa Abbas",
-    jobTitle: "Software Engineer & AI Developer",
-    sameAs: [
-      "https://github.com/wafaabbasdev",
-      "https://www.linkedin.com/in/wafaabbasdev/",
+    "@graph": [
+      {
+        "@type": "WebSite",
+        "@id": root + "#website",
+        url: root,
+        name: "Wafa Abbas Portfolio",
+        alternateName: "Wafa Abbas",
+        publisher: {
+          "@id": root + "#person",
+        },
+      },
+      {
+        "@type": "Person",
+        "@id": root + "#person",
+        name: "Wafa Abbas",
+        url: root,
+        image: root + "portrait.webp",
+        jobTitle: "Software Engineer & AI Developer",
+        description:
+          "Software Engineering undergraduate at CUST Islamabad, focused on Full Stack Development, Artificial Intelligence and Machine Learning.",
+        affiliation: {
+          "@type": "CollegeOrUniversity",
+          name: "Capital University of Science and Technology",
+        },
+        sameAs: [
+          "https://github.com/wafaabbasdev",
+          "https://www.linkedin.com/in/wafaabbasdev/",
+        ],
+        knowsAbout: [
+          "Software Engineering",
+          "Full Stack Development",
+          "Artificial Intelligence",
+          "Machine Learning",
+          "Prompt Engineering",
+          "Web Development",
+          "Cybersecurity",
+          "React",
+          "Python",
+          "JavaScript",
+          "AI automation",
+        ],
+      },
+      {
+        "@type": "ProfilePage",
+        "@id": root + "#profile",
+        url: root,
+        name: "Wafa Abbas Portfolio",
+        isPartOf: {
+          "@id": root + "#website",
+        },
+        mainEntity: {
+          "@id": root + "#person",
+        },
+      },
     ],
-    knowsAbout: [
-      "Machine learning",
-      "Full-stack web development",
-      "AI automation",
-    ],
-    ...(root ? { url: root, image: root + "wafa.webp" } : {}),
   };
-  const portfolio = {
-    "@context": "https://schema.org",
-    "@type": "ProfilePage",
-    name: "Wafa Abbas Portfolio | Software Engineer & AI Developer",
-    mainEntity: person,
-    ...(root ? { url: root } : {}),
-  };
-  const site = {
-    "@context": "https://schema.org",
-    "@type": "WebSite",
-    name: "Wafa Abbas Portfolio",
-    ...(root ? { url: root } : {}),
-  };
-  const meta = `<meta property="og:site_name" content="Wafa Abbas Portfolio"><script type="application/ld+json">${JSON.stringify(site)}</script><meta name="author" content="Wafa Abbas"><meta name="robots" content="index,follow,max-image-preview:large">
-<meta property="og:type" content="profile"><meta property="og:title" content="Wafa Abbas Portfolio | Software Engineer &amp; AI Developer"><meta property="og:description" content="Explore Wafa Abbas’s developer portfolio, AI projects and technical skills."><meta name="twitter:card" content="summary_large_image">
-${root ? '<link rel="canonical" href="' + root + '"><meta property="og:url" content="' + root + '"><meta property="og:image" content="' + root + 'share.webp">' : ""}
-<script type="application/ld+json">${JSON.stringify(portfolio)}</script>`;
   let html = await readFile("dist/index.html", "utf8");
+  // Re-running the script after a completed build must not append duplicate tags.
+  if (html.includes("<!-- wa-seo -->"))
+    throw Error("Already processed. Run npm run build to regenerate.");
+  const title = html.match(/<title>(.*?)<\/title>/i)?.[1];
+  const description = html.match(
+    /<meta\s+name="description"\s+content="([^"]+)"/i,
+  )?.[1];
+  if (!title || !description) throw Error("Missing page title or description");
+  const meta = `<!-- wa-seo -->
+<link rel="canonical" href="${root}" />
+<meta name="author" content="Wafa Abbas" />
+<meta name="robots" content="index,follow,max-image-preview:large" />
+<meta property="og:site_name" content="${schema["@graph"][0].name}" />
+<meta property="og:type" content="website" />
+<meta property="og:title" content="${title}" />
+<meta property="og:description" content="${description}" />
+<meta property="og:url" content="${root}" />
+<meta property="og:image" content="${root}share.webp" />
+<meta name="twitter:card" content="summary_large_image" />
+<script type="application/ld+json">${JSON.stringify(schema)}</script>
+`;
   html = html
     .replace("</head>", () => meta + "</head>")
     .replace(
