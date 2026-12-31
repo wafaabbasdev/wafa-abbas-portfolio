@@ -626,3 +626,22 @@ footer.closing .outro {
     left: 53%;
   }
 }
+
+.slice picture { display: contents; }
+@media (max-width:900px), (pointer:coarse) and (max-width:1100px) {
+  .live .sky .orb { perspective:none!important; transform-style:flat; }
+  .live .sky .orb span { box-shadow:0 2px 5px #0005,inset 0 1px #fff8; }
+  .live .sky .orb.orbit-active span { will-change:transform,opacity; }
+  /* Move the curve group together instead of repainting 84 SVG radii. */
+  .live .cover .sculpt ellipse { animation:none; }
+  .live .cover .sculpt { animation:wa-breathe 9s ease-in-out alternate infinite; }
+  #approach .door, #approach .back-door {touch-action:manipulation}
+  .live #approach .gallery[data-open=true] .door[data-entering],
+  .live #approach .gallery[data-open=false] .door {
+    transition:transform .24s cubic-bezier(.22,.72,.3,1),opacity .15s;
+  }
+  .live #approach .door .leaf {transition:transform .21s ease-out}
+  .live #approach .gallery, .live #approach .door-detail {transition:opacity .15s,visibility .15s,translate .15s}
+  .live #approach .door .leaf svg {filter:none}
+}
+@keyframes wa-breathe {from {scale:1} to {scale:1.04 1.12}}

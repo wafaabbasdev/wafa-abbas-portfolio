@@ -476,14 +476,20 @@ function Work() {
             >
               {["left", "right"].map((side, j) => (
                 <span key={side} className={"slice " + side}>
-                  <img
-                    loading="lazy"
-                    width="410"
-                    height="615"
-                    decoding="async"
-                    alt={j ? "" : title + " interface concept"}
-                    src={j ? media[i].right : media[i].left}
-                  />
+                  <picture>
+                    <source
+                      media="(max-width:900px), (pointer:coarse) and (max-width:1100px)"
+                      srcSet={"/mobile" + (j ? media[i].right : media[i].left)}
+                    />
+                    <img
+                      loading="lazy"
+                      width="410"
+                      height="615"
+                      decoding="async"
+                      alt={j ? "" : title + " interface concept"}
+                      src={j ? media[i].right : media[i].left}
+                    />
+                  </picture>
                 </span>
               ))}
               <span className="number" aria-hidden>
@@ -1017,13 +1023,6 @@ if (typeof document !== "undefined")
     <>
       <App />
       <Analytics />
-    </>
-  );
-  if (typeof document !== "undefined")
-  createRoot(document.getElementById("root")!).render(
-    <>
-      <App />
-      <Analytics />
       <SpeedInsights />
-    </>
+    </>,
   );

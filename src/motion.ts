@@ -10,6 +10,8 @@ export function motion(
   theme: (b: boolean) => void,
 ) {
   document.documentElement.classList.toggle("still", lite);
+  const mobile = matchMedia("(pointer: coarse), (max-width: 900px)");
+  const indexList = one(".indexlist");
   const sections = many("section,footer"),
     cards = many(".card"),
     strips = many(".blinds i"),
@@ -38,14 +40,33 @@ export function motion(
     (entries) => {
       for (const entry of entries)
         if (entry.isIntersecting) {
-          for (const img of entry.target.querySelectorAll("img"))
+          for (const img of entry.target.querySelectorAll("img")) {
             img.loading = "eager";
+            if (mobile.matches) void img.decode?.().catch(() => {});
+          }
           warm.unobserve(entry.target);
         }
     },
-    { rootMargin: "1800px 0px" },
+    { rootMargin: mobile.matches ? "2200px 0px" : "1800px 0px" },
   );
   slides.forEach((slide) => warm.observe(slide));
+  // Fetch the small previews in pairs after the initial page has loaded.
+  // The observer above also handles jumping directly to a later project.
+  let batch = 0,
+    nextSlide = 0;
+  function preparePair() {
+    if (!mobile.matches || nextSlide >= slides.length) return;
+    const slide = slides[nextSlide++];
+    for (const img of slide.querySelectorAll("img")) {
+      if (!img.complete && img.loading === "lazy") {
+        img.fetchPriority = "low";
+        img.loading = "eager";
+      }
+    }
+    batch = window.setTimeout(preparePair, 180);
+  }
+  if (document.readyState === "complete") preparePair();
+  else window.addEventListener("load", preparePair, { once: true });
   let frame = 0;
   const previous = new WeakMap<HTMLElement, Map<string, number>>();
   function set(el: HTMLElement, key: string, v: number) {
@@ -57,6 +78,18 @@ export function motion(
       el.style.setProperty(key, String(n));
     }
   }
+  // Reuse project positions until a layout change, including lazy image loads.
+  let layout: { top: number; height: number }[] = [];
+  let lastCards = -1,
+    lastEducation = -1,
+    lastContact = -1;
+  const shown = new WeakMap<HTMLElement, number>();
+  const schoolFlags = reveals.map((el) => el.matches(".schools article"));
+  function invalidate() {
+    layout = [];
+    lastCards = lastEducation = lastContact = -1;
+    update();
+  }
   function draw() {
     frame = 0;
     const h = innerHeight,
@@ -65,10 +98,16 @@ export function motion(
       top = arch.getBoundingClientRect().top,
       space = universe.getBoundingClientRect();
     const enter = reveals.map((e) => e.getBoundingClientRect().top),
-      centers = slides.map((e) => {
-        const r = e.getBoundingClientRect();
-        return (r.top + r.height * 0.5 - h * 0.5) / r.height;
+      yScroll = scrollY;
+    if (!mobile.matches || !layout.length) {
+      layout = slides.map((el) => {
+        const r = el.getBoundingClientRect();
+        return { top: r.top + yScroll, height: r.height };
       });
+    }
+    const centers = layout.map(
+      (r) => (r.top - yScroll + (r.height - h) * 0.5) / r.height,
+    );
     const [, bio, skills, portfolio, approach, education, contact, footer] = rs;
     const coverH = cover.offsetHeight,
       skyH = sky.offsetHeight,
@@ -124,34 +163,37 @@ export function motion(
     const compact = w <= 900 && w / h <= 1.25;
     const textOut = smooth(p / 0.12) * (1 - smooth((p - 0.812) / 0.122));
     set(scene, "--text-out", textOut);
-    cards.forEach((el, i) => {
-      const t = clamp((p - i * 0.219) / 0.452);
-      const side = i === 1 ? 1 : -1;
-      const x = compact
-        ? side * (t - 0.5) * 36
-        : w * (side < 0 ? -0.245 : 0.335) + Math.sin(t * Math.PI) * side * 6;
-      const y = compact ? 29 + (0.5 - t) * 45 : (0.5 - t) * 142;
-      const scale = compact ? 0.94 : w < 901 ? 0.73 : 0.94;
-      el.style.transform =
-        "translate3d(" +
-        x +
-        "px," +
-        y +
-        "svh," +
-        (-90 + 96 * Math.sin(t * Math.PI)) +
-        "px) rotateZ(" +
-        (side * 4 + (t - 0.5) * 17) +
-        "deg) rotateX(" +
-        (0.5 - t) * 42 +
-        "deg) scale(" +
-        scale +
-        ")";
-      el.style.opacity = String(
-        compact
-          ? smooth((t - 0.08) * 4.4) * (1 - smooth((t - 0.54) * 5.6))
-          : smooth(t * 4) * (1 - smooth((t - 0.7) * 3.8)),
-      );
-    });
+    if (p !== lastCards) {
+      lastCards = p;
+      cards.forEach((el, i) => {
+        const t = clamp((p - i * 0.219) / 0.452);
+        const side = i === 1 ? 1 : -1;
+        const x = compact
+          ? side * (t - 0.5) * 36
+          : w * (side < 0 ? -0.245 : 0.335) + Math.sin(t * Math.PI) * side * 6;
+        const y = compact ? 29 + (0.5 - t) * 45 : (0.5 - t) * 142;
+        const scale = compact ? 0.94 : w < 901 ? 0.73 : 0.94;
+        el.style.transform =
+          "translate3d(" +
+          x +
+          "px," +
+          y +
+          "svh," +
+          (-90 + 96 * Math.sin(t * Math.PI)) +
+          "px) rotateZ(" +
+          (side * 4 + (t - 0.5) * 17) +
+          "deg) rotateX(" +
+          (0.5 - t) * 42 +
+          "deg) scale(" +
+          scale +
+          ")";
+        el.style.opacity = String(
+          compact
+            ? smooth((t - 0.08) * 4.4) * (1 - smooth((t - 0.54) * 5.6))
+            : smooth(t * 4) * (1 - smooth((t - 0.7) * 3.8)),
+        );
+      });
+    }
     sky.style.setProperty(
       "--open",
       String(smooth((-space.top / Math.max(1, space.height - skyH)) * 1.75)),
@@ -169,18 +211,24 @@ export function motion(
       set(e, "--offset", k);
       set(e, "--visible", 1 - smooth((Math.abs(k) - 0.26) / 0.41));
     });
-    strips.forEach(
-      (s, i) =>
-        (s.style.transform =
-          "scaleX(" +
-          (lite ? 0 : smooth((contact.top / h - 0.16) * 1.55 + i * 0.025)) +
-          ")"),
-    );
+    const contactPhase = Math.max(-2, Math.min(1, contact.top / h));
+    if (lastContact !== contactPhase) {
+      lastContact = contactPhase;
+      strips.forEach(
+        (s, i) =>
+          (s.style.transform =
+            "scaleX(" +
+            (lite ? 0 : smooth((contact.top / h - 0.16) * 1.55 + i * 0.025)) +
+            ")"),
+      );
+    }
     reveals.forEach((el, i) => {
-      const school = el.matches(".schools article");
+      const school = schoolFlags[i];
       const v = lite
         ? 1
         : smooth((h - enter[i]) / (h * (school ? 0.42 : 0.33)));
+      if (shown.get(el) === v) return;
+      shown.set(el, v);
       el.style.opacity = String(v);
       el.style.transform =
         v === 1
@@ -204,13 +252,15 @@ export function motion(
     const arrival = lite ? 1 : smooth((h - approach.top) / (h * 0.78));
     set(process, "--arrival", arrival);
     const leaveIndex = lite ? 0 : smooth((h * 0.84 - approach.top) / (h * 0.8));
-    set(one(".indexlist"), "--depart", leaveIndex);
+    set(indexList, "--depart", leaveIndex);
     const range = Math.max(1, education.height - academicH);
     const t = clamp((h * 0.53 - education.top) / (range + h * 1.06));
     academic.style.setProperty(
       "--intro",
       String(lite ? 1 : smooth((h - education.top) / (0.85 * h))),
     );
+    if (t === lastEducation) return;
+    lastEducation = t;
     const narrow = w < 820 || (w <= 1024 && h > w);
     const stride = narrow
       ? Math.min(w * 0.83, 380)
@@ -241,22 +291,32 @@ export function motion(
   function update() {
     if (!frame) frame = requestAnimationFrame(draw);
   }
-  const ro = new ResizeObserver(update);
+  const ro = new ResizeObserver(invalidate);
+  [...sections, ...slides].forEach((el) => ro.observe(el));
+  document.addEventListener("load", invalidate, true);
   ro.observe(document.body);
   draw();
   window.addEventListener("scroll", update, { passive: true });
-  window.addEventListener("resize", update);
+  window.addEventListener("resize", invalidate);
   return () => {
+    document.removeEventListener("load", invalidate, true);
+    window.clearTimeout(batch);
+    window.removeEventListener("load", preparePair);
     warm.disconnect();
     pause.disconnect();
     ro.disconnect();
     cancelAnimationFrame(frame);
     window.removeEventListener("scroll", update);
-    window.removeEventListener("resize", update);
+    window.removeEventListener("resize", invalidate);
   };
 }
 // Adapted from the supplied ProjectSphere, using local technology marks instead of CMS images.
 export function orbit(el: HTMLElement) {
+  const compact = matchMedia(
+    "(max-width:900px), (pointer:coarse) and (max-width:1100px)",
+  );
+  const interval = 1000 / 30;
+  let deadline = 0;
   const tiles = Array.from(el.children) as HTMLElement[];
   const goldenAngle = Math.PI * (3 - Math.sqrt(5));
   const points = tiles.map((_, i) => {
@@ -282,6 +342,16 @@ export function orbit(el: HTMLElement) {
     el.style.perspective = r * 4.12 + "px";
   });
   function tick(now: number) {
+    const phone = compact.matches;
+    if (phone && now < deadline - 1) {
+      frame = requestAnimationFrame(tick);
+      return;
+    }
+    if (phone)
+      deadline =
+        deadline && now - deadline < interval
+          ? deadline + interval
+          : now + interval;
     const dt = Math.min(3, (now - last) / 16.667);
     last = now;
     if (!drag) {
@@ -323,30 +393,40 @@ export function orbit(el: HTMLElement) {
     projected.forEach((p, j) => {
       const tile = tiles[p.i];
       let alpha = 0.18 + 0.82 * smooth((p.z + 0.67) / 1.13);
-      for (let n = 0; n < j; n++) {
+      for (let n = 0; n < j && alpha > 0; n++) {
         const q = projected[n];
         const sep =
           Math.max(Math.abs(q.sx - p.sx), Math.abs(q.sy - p.sy)) /
           (p.radius + q.radius);
         alpha *= smooth((sep - 0.63) / 0.43);
       }
-      tile.style.transform =
-        "translate3d(" +
-        p.x +
-        "px," +
-        p.y +
-        "px," +
-        p.z * r * 1.09 +
-        "px) translate(-50%,-50%) scale(" +
-        p.scale +
-        ")";
-      tile.style.opacity = alpha.toFixed(3);
-      tile.style.zIndex = String(tiles.length - j);
+      if (phone && alpha < 0.002) {
+        if (tile.style.opacity !== "0") tile.style.opacity = "0";
+        return;
+      }
+      // Reuse the perspective projection already calculated for overlap testing.
+      tile.style.transform = phone
+        ? `translate3d(${p.sx.toFixed(2)}px,${p.sy.toFixed(2)}px,0) translate(-50%,-50%) scale(${(p.scale / (1 - p.z * 0.265)).toFixed(4)})`
+        : "translate3d(" +
+          p.x +
+          "px," +
+          p.y +
+          "px," +
+          p.z * r * 1.09 +
+          "px) translate(-50%,-50%) scale(" +
+          p.scale +
+          ")";
+      const opacity = alpha.toFixed(3);
+      if (tile.style.opacity !== opacity) tile.style.opacity = opacity;
+      const layer = String(tiles.length - j);
+      if (tile.style.zIndex !== layer) tile.style.zIndex = layer;
     });
     frame = requestAnimationFrame(tick);
   }
   const io = new IntersectionObserver(([e]) => {
     cancelAnimationFrame(frame);
+    deadline = 0;
+    el.classList.toggle("orbit-active", e.isIntersecting);
     if (e.isIntersecting) frame = requestAnimationFrame(tick);
   });
   ro.observe(el);

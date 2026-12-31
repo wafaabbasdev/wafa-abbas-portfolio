@@ -30,18 +30,20 @@ export function Approach({lite}: {lite: boolean}) {
     if (gallery.current) gallery.current.inert = inside;
     if (detail.current) detail.current.inert = !inside;
   }, [inside, selected]);
+  const phone=()=>matchMedia("(max-width:900px), (pointer:coarse) and (max-width:1100px)").matches;
   function open(i:number, el:HTMLButtonElement) {
     if (busy.current || selected !== null) return;
     busy.current = true;
     startDoor.current = el;
-    gallery.current!.closest("section")!.scrollIntoView({behavior:"instant",block:"start"});
+    const compact=phone();
     const g = gallery.current!.getBoundingClientRect(), r = el.getBoundingClientRect();
-    const zoom = Math.min(5.5, Math.max(2.1, g.height / r.height * 1.9));
+    if(!compact || Math.abs(g.top)>24) gallery.current!.closest("section")!.scrollIntoView({behavior:"instant",block:"start"});
+    const zoom = Math.min(compact ? 2.65 : 5.5, Math.max(2.1, g.height / r.height * 1.9));
     wall.current!.style.setProperty("--zoom", String(zoom));
     wall.current!.style.setProperty("--cam-x", (g.width / 2 - (r.left - g.left + r.width / 2)) + "px");
     wall.current!.style.setProperty("--cam-y", (g.height / 2 - (r.top - g.top + r.height * .48)) + "px");
     choose(i);
-    timer.current = window.setTimeout(() => {enter(true); busy.current = false;}, lite ? 0 : 420);
+    timer.current = window.setTimeout(() => {enter(true); busy.current = false;}, lite ? 0 : compact ? 185 : 420);
   }
   function close() {
     if (busy.current) return;
@@ -52,7 +54,7 @@ export function Approach({lite}: {lite: boolean}) {
       choose(null);
       busy.current = false;
       requestAnimationFrame(() => startDoor.current?.focus({preventScroll:true}));
-    }, lite ? 0 : 320);
+    }, lite ? 0 : phone() ? 160 : 320);
   }
   const step = selected === null ? null : steps[selected];
   return (
